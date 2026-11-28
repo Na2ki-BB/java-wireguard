@@ -32,6 +32,24 @@ public final class HandshakeInitiation {
         return buffer.array();
     }
 
+    public static byte[] encodeWithoutCookie(
+            int senderIndex,
+            byte[] ephemeralPublicKey,
+            byte[] encryptedStatic,
+            byte[] encryptedTimestamp,
+            byte[] receiverPublicKey) {
+
+        byte[] prefix = encodePrefix(senderIndex, ephemeralPublicKey, encryptedStatic, encryptedTimestamp);
+        byte[] mac1 = HandshakeMac.computeMac1(receiverPublicKey, prefix);
+
+        ByteBuffer buffer = ByteBuffer.allocate(MESSAGE_SIZE); //この時点で148バイトすべてが0になるため、MAC2の書き込みが現時点で不要
+
+        buffer.put(prefix);
+        buffer.put(mac1);
+
+        return buffer.array();
+    }
+
     private static void requireLength(byte[] data, int expected) {
         if (data == null || data.length != expected) {
             throw new IllegalArgumentException(
